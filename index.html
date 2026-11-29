@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gichohi Gregory · Video Editing Portfolio</title>
+<meta name="description" content="Short-form video editing portfolio of Gichohi Gregory, a video editor and designer in Nairobi, Kenya.">
+<style>
+  :root { --bg:#0f0f10; --card:#18181b; --text:#f4f4f5; --muted:#a1a1aa; --accent:#e8b04b; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  header, main, footer { max-width:960px; margin:0 auto; padding:0 20px; }
+  header { padding-top:56px; padding-bottom:24px; }
+  h1 { font-size:clamp(28px,5vw,44px); margin:0 0 6px; letter-spacing:-.5px; }
+  .role { color:var(--accent); font-weight:600; margin:0 0 14px; }
+  .intro { color:var(--muted); max-width:640px; margin:0; }
+  .tools { display:flex; flex-wrap:wrap; gap:8px; margin:18px 0 0; padding:0; list-style:none; }
+  .tools li { border:1px solid #2e2e33; border-radius:999px; padding:4px 12px; font-size:14px; color:var(--muted); }
+  h2 { font-size:20px; margin:40px 0 16px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:24px; }
+  .work { background:var(--card); border-radius:14px; overflow:hidden; }
+  .work video { display:block; width:100%; aspect-ratio:9/16; object-fit:cover; background:#000; }
+  .work .info { padding:14px 16px 18px; }
+  .work h3 { margin:0 0 4px; font-size:17px; }
+  .work .meta { color:var(--accent); font-size:13px; margin:0 0 8px; }
+  .work p { color:var(--muted); font-size:14px; margin:0; }
+  footer { padding:48px 20px 56px; color:var(--muted); font-size:14px; }
+  footer a { color:var(--text); }
+  a:focus-visible, video:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Gichohi Gregory</h1>
+  <p class="role">Video Editor &amp; Designer · Nairobi, Kenya · Available for remote work</p>
+  <p class="intro">I edit short-form video for brands and agencies: property tours, promos and social reels with clean cuts, captions, colour and motion graphics. I work for a digital marketing agency in Nairobi and previously edited for Vivara Real Estate.</p>
+  <ul class="tools" aria-label="Tools">
+    <li>Premiere Pro</li><li>After Effects</li><li>CapCut</li><li>Photoshop</li><li>Illustrator</li>
+  </ul>
+</header>
+
+<main>
+  <h2>Selected work</h2>
+  <div class="grid">
+    <article class="work">
+      <video controls preload="metadata" playsinline poster="media/vivara-royal-legend.jpg">
+        <source src="media/vivara-royal-legend.mp4" type="video/mp4">
+      </video>
+      <div class="info">
+        <h3>Royal Legend: property tour</h3>
+        <p class="meta">Vivara Real Estate · 2025–26 · 1:23</p>
+        <p>Presenter-led listing tour for Instagram and TikTok: pacing the walkthrough, on-screen captions, branding and colour.</p>
+      </div>
+    </article>
+    <article class="work">
+      <video controls preload="metadata" playsinline poster="media/vivara-wilstone.jpg">
+        <source src="media/vivara-wilstone.mp4" type="video/mp4">
+      </video>
+      <div class="info">
+        <h3>Wilstone: property walkthrough</h3>
+        <p class="meta">Vivara Real Estate · 2025–26 · 0:52</p>
+        <p>Short-form walkthrough of a residential listing, cut for vertical social feeds with brand watermark and colour grading.</p>
+      </div>
+    </article>
+  </div>
+</main>
+
+<footer>
+  <p>Contact: <a href="mailto:gregoryngatia82@gmail.com">gregoryngatia82@gmail.com</a> · <a href="https://www.linkedin.com/in/gichohi-gregory/">LinkedIn</a> · <a href="https://github.com/gregoryngatia">GitHub</a></p>
+</footer>
+</body>
+</html>
