@@ -4,7 +4,7 @@ import { S, board, phone, part, ease, mix, out, spring, clamp, view, spot, stand
 import { glide, buzz } from './scroll.js';
 import { path } from './path.js';
 import { atLeast, legTime } from './pace.js';
-const STEPS = [['2', 'Finding', '#1b4e50', '#f8edd2'], ['3', 'Qualified', '#20585a', '#f8edd2'], ['4', 'Ready', '#2e6668', '#f8edd2'], ['2', 'Contacted', '#d9ceb4', '#0a2523'], ['4', 'Talking', '#f8edd2', '#0a2523'], ['0', 'Won', '#ff6b01', '#0a2523']];
+const STEPS = [['15', 'Finding', '#1b4e50', '#f8edd2'], ['9', 'Qualified', '#20585a', '#f8edd2'], ['6', 'Ready', '#2e6668', '#f8edd2'], ['4', 'Contacted', '#d9ceb4', '#0a2523'], ['2', 'Talking', '#f8edd2', '#0a2523'], ['1', 'Won', '#ff6b01', '#0a2523']];
 const CHECKS = ['Emergency stop', 'Channel on', 'Sender', 'Contact', 'Do not contact', 'Duplicates', 'Daily limit', 'Your approval', 'Quality', 'Consent', 'Sent once'];
 const RISE = [-0.75, -0.2], HOPS = [-0.12, 0.3, 0.52, 0.84], SINK = [0.96, 1.24], DRAFT = [1.1, 1.4], OK = 2.12, FOLD = [2.24, 2.62], LEAP = [2.46, 2.78], RINGS = [2.7, 4.36], WSTEP = 0.7, SIZE = 0.78; // SIZE: a little smaller here, so there is room to fly
 const draft = board('Email draft to review<h3>Runda Garden Centre</h3><s>Version 1</s><s>Awaiting Review</s><u>84</u><section><b>Message draft (email)</b><b>Subject</b>Online orders for Runda Garden Centre<b>Body text</b><i></i><i></i><i></i></section><section><b>Your decision</b><div><button type="button" class="go">Approve Version 1</button><button type="button">Edit draft</button></div><small>Nothing goes out until you approve it.</small></section>', 'v-draft', 'VL Comms demo: a draft waits for a person to approve it');

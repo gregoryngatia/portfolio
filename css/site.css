@@ -278,7 +278,7 @@ html[data-tier] main .production .panel{position:static;width:auto;max-width:820
 .reel figcaption{position:absolute;inset:auto 0 0;padding:40px 14px 14px;background:linear-gradient(transparent,rgb(0 0 0 / .78));color:#fff;font-size:var(--step-small);line-height:1.3}
 .reel figcaption b{display:block;font-size:1rem}
 .reel figcaption span{opacity:.8}
-.reel[data-kind=tour] figcaption::after{content:"Watch the tour";display:inline-block;margin-top:8px;padding:3px 10px;border-radius:var(--pill);background:var(--accent);color:var(--dark);font-weight:700}
+.reel[data-kind=tour] figcaption::after{content:"Watch the tour";display:table;margin-top:8px;padding:3px 10px;border-radius:var(--pill);background:var(--accent);color:var(--dark);font-weight:700}
 .snd-tag{position:absolute;top:12px;right:12px;padding:3px 10px;border-radius:var(--pill);background:rgb(0 0 0 / .55);color:#fff;font-size:.75rem;font-style:normal;opacity:0;transition:opacity .3s}
 .reel[data-kind=clip].on .snd-tag{opacity:1}
 .reel[data-kind=clip] .snd-tag::after{content:"Tap for sound"}
