@@ -72,6 +72,30 @@
       '&body=' + encodeURIComponent('Hi Gregory,\n\nI would like you to build: ' + what + '\n\n');
   });
 
+  // the reel ring: the clips are copied round so the row never ends, whichever way it is pushed
+  var ringDeck = document.querySelector('.production .deck');
+  if (ringDeck) {
+    var own = [].slice.call(ringDeck.querySelectorAll('.reel'));
+    var copies = 3;
+    if (root.dataset.tier !== 'static' && own.length) {
+      var rw = own[0].offsetWidth || 200, rgap = rw * (root.dataset.tier === 'phone' ? 0.42 : 1.08);
+      var side = Math.ceil((Math.max(innerWidth, screen.width || 0) / 2 + rw) / rgap) + 1; // enough reels that the one jumping ends is off the screen
+      copies = Math.max(2, Math.ceil((2 * side + 1) / own.length));
+    }
+    for (var c = 1; c < copies; c++) own.forEach(function (el) {
+      var k = el.cloneNode(true); k.dataset.copy = ''; k.setAttribute('aria-hidden', 'true'); k.removeAttribute('tabindex'); ringDeck.appendChild(k);
+    });
+    if (root.dataset.tier === 'static') { // a plain row: start in the middle copy and slip back a whole copy near either end
+      var setW = 0, wrapRow = function () {
+        var all = ringDeck.querySelectorAll('.reel'); if (all.length <= own.length) return;
+        setW = all[own.length].offsetLeft - all[0].offsetLeft; if (!setW) return;
+        if (ringDeck.scrollLeft < setW * 0.5) ringDeck.scrollLeft += setW; else if (ringDeck.scrollLeft > setW * 1.5) ringDeck.scrollLeft -= setW;
+      };
+      ringDeck.scrollLeft = 0; requestAnimationFrame(function () { var all = ringDeck.querySelectorAll('.reel'); ringDeck.scrollLeft = all[own.length].offsetLeft - all[0].offsetLeft; });
+      ringDeck.addEventListener('scroll', function () { clearTimeout(ringDeck._w); ringDeck._w = setTimeout(wrapRow, 120); }, { passive: true });
+    }
+  }
+
   // video viewer (full clips, with sound, only fetched when asked for)
   var dlg = document.getElementById('viewer'), vid = document.getElementById('vplay');
   document.querySelectorAll('[data-watch]').forEach(function (b) {
@@ -88,37 +112,37 @@
   dlg.addEventListener('close', function () { vid.pause(); });
   dlg.addEventListener('click', function (e) { if (e.target === dlg) closeViewer(); });
 
-  // Production: the reel deck deals out into a fan, then a spotlight walks along it, one reel playing at a time
+  // Production: the reel deck deals out into a fan, then a spotlight walks along it, one reel playing at a time.
+  // The fan is a ring: the lit reel sits in the middle, and a swipe, a drag, a sideways scroll or the arrow keys turn it either way for ever.
   var prod = document.querySelector('.production');
   if (prod && root.dataset.tier !== 'static') {
+    var deckEl = prod.querySelector('.deck');
     var reels = [].slice.call(prod.querySelectorAll('.reel'));
+    var uniq = reels.filter(function (el) { return !el.hasAttribute('data-copy'); }).length || reels.length;
     var DEAL_END = 0.3, PILE_TILT = [-8, 5, -3, 9, -6], still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var lastOn = -1, rtick = 0;
+    var lastOn = -1, rtick = 0, N = reels.length;
+    var shift = 0, cur = 0, drag = 0, deal = 0, onIdx = 0, anim = 0;
     if (root.dataset.tier === 'phone') reels.forEach(function (el) { el.style.backgroundImage = 'url("' + el.querySelector('video').getAttribute('poster') + '")'; }); // its still shows while the video is put away (site.css)
     var clamp01 = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
     var ease = function (v) { return v * v * (3 - 2 * v); };
-    var layout = function () {
-      rtick = 0;
-      var r = prod.getBoundingClientRect(), n = reels.length;
-      var p = clamp01(-r.top / Math.max(1, r.height - innerHeight));
-      var deal = still ? 1 : ease(clamp01(p / DEAL_END));
-      var on = Math.min(n - 1, Math.floor(clamp01((p - DEAL_END) / (1 - DEAL_END)) * n));
-      var w = reels[0].offsetWidth, narrow = root.dataset.tier === 'phone';
-      var gap = w * (narrow ? 0.42 : 1.08); // phones overlap the fan; wide screens lay it flat
-      var visible = r.top < innerHeight && r.bottom > innerHeight * 0.75; // a reel on its way out stops: playing on costs a phone half its frames
+    var wrap = function (v) { v = ((v % N) + N) % N; return v > N / 2 ? v - N : v; };
+    var gapNow = function () { return reels[0].offsetWidth * (root.dataset.tier === 'phone' ? 0.42 : 1.08); }; // phones overlap the fan; wide screens lay it flat
+    var draw = function () {
+      var w = reels[0].offsetWidth, gap = gapNow(), at = cur + drag, lit = ((Math.round(at) % N) + N) % N, far = innerWidth / 2 + w * 1.2;
+      var r = prod.getBoundingClientRect(), visible = r.top < innerHeight && r.bottom > innerHeight * 0.75; // a reel on its way out stops: playing on costs a phone half its frames
       reels.forEach(function (el, i) {
-        var off = i - on * deal - (1 - deal) * (n - 1) / 2; // the fan slides so the spotlit reel sits in the middle
-        if (!narrow) off = i - (n - 1) / 2;
-        var lit = deal > 0.95 && i === on;
-        el.style.setProperty('--x', (off * gap * deal) + 'px');
-        el.style.setProperty('--y', (Math.abs(off) * 14 * deal - (lit ? 18 : 0)) + 'px');
+        var off = wrap(i - at), on = deal > 0.95 && i === lit && !drag;
+        var x = off * gap * deal;
+        el.style.visibility = Math.abs(x) > far ? 'hidden' : '';
+        el.style.setProperty('--x', x + 'px');
+        el.style.setProperty('--y', (Math.abs(off) * 14 * deal - (on ? 18 : 0)) + 'px');
         el.style.setProperty('--r', ((1 - deal) * PILE_TILT[i % PILE_TILT.length] + off * 5 * deal) + 'deg');
-        el.style.setProperty('--s', lit ? 1.07 : 1 - Math.min(0.12, Math.abs(off) * 0.04 * deal));
-        el.style.setProperty('--b', deal < 0.95 || lit ? 1 : 0.55);
-        el.style.zIndex = String(50 - Math.round(Math.abs(off) * 10));
-        el.classList.toggle('on', lit);
+        el.style.setProperty('--s', on ? 1.07 : 1 - Math.min(0.12, Math.abs(off) * 0.04 * deal));
+        el.style.setProperty('--b', deal < 0.95 || on ? 1 : 0.55);
+        el.style.zIndex = String(Math.max(1, 60 - Math.round(Math.abs(off) * 10)));
+        el.classList.toggle('on', on);
       });
-      var playing = visible && deal > 0.95 ? on : -1;
+      var playing = visible && deal > 0.95 && !drag && Math.abs(at - Math.round(at)) < 0.2 ? lit : -1;
       if (playing !== lastOn) {
         reels.forEach(function (el, i) {
           var v = el.querySelector('video');
@@ -128,18 +152,68 @@
         lastOn = playing;
       }
     };
+    var settle = function () { // the ring glides to the reel it is turned to
+      anim = 0;
+      var target = onIdx + shift, d = target - cur;
+      cur = Math.abs(d) < 0.01 || still ? target : cur + d * 0.2;
+      draw();
+      if (cur !== target) anim = requestAnimationFrame(settle);
+    };
+    var go = function () { if (!anim) anim = requestAnimationFrame(settle); };
+    var layout = function () {
+      rtick = 0;
+      var r = prod.getBoundingClientRect();
+      var p = clamp01(-r.top / Math.max(1, r.height - innerHeight));
+      deal = still ? 1 : ease(clamp01(p / DEAL_END));
+      var was = onIdx;
+      onIdx = Math.min(uniq - 1, Math.floor(clamp01((p - DEAL_END) / (1 - DEAL_END)) * uniq));
+      if (onIdx !== was) go(); else draw();
+    };
+    var turn = function (by) { shift += by; go(); };
     addEventListener('scroll', function () { if (!rtick) rtick = requestAnimationFrame(layout); }, { passive: true });
     addEventListener('resize', layout);
-    reels.forEach(function (el) {
-      if (el.dataset.kind !== 'clip') return; // tours open the full tour in the viewer (data-watch)
+    // a sideways scroll (trackpad, or shift and the wheel) turns the ring a reel at a time
+    var wheelSum = 0, wheelAt = 0;
+    deckEl.addEventListener('wheel', function (e) {
+      var dx = e.deltaX || (e.shiftKey ? e.deltaY : 0);
+      if (Math.abs(dx) <= Math.abs(e.shiftKey ? 0 : e.deltaY)) return; // up and down stays the page's
+      e.preventDefault();
+      if (e.timeStamp - wheelAt > 300) wheelSum = 0;
+      wheelAt = e.timeStamp; wheelSum += dx;
+      if (Math.abs(wheelSum) > 60) { turn(wheelSum > 0 ? 1 : -1); wheelSum = 0; }
+    }, { passive: false });
+    // a swipe or a drag carries the ring with the finger, and it settles on the nearest reel
+    var downX = null, downY = 0, moved = false, pid = -1;
+    deckEl.addEventListener('pointerdown', function (e) { if (e.button) return; downX = e.clientX; downY = e.clientY; moved = false; pid = e.pointerId; });
+    deckEl.addEventListener('pointermove', function (e) {
+      if (downX === null || e.pointerId !== pid) return;
+      var dx = e.clientX - downX;
+      if (!moved) { if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(e.clientY - downY)) { if (Math.abs(e.clientY - downY) > 12) downX = null; return; } moved = true; try { deckEl.setPointerCapture(pid); } catch (er) {} }
+      drag = -dx / gapNow(); draw();
+    });
+    var letGo = function () {
+      if (downX === null) return;
+      downX = null;
+      if (!moved) return;
+      var by = Math.round(drag); if (!by && Math.abs(drag) > 0.15) by = drag > 0 ? 1 : -1;
+      cur += drag; drag = 0; turn(by); // the ring keeps where the finger left it, then glides to the nearest reel
+    };
+    deckEl.addEventListener('pointerup', letGo); deckEl.addEventListener('pointercancel', letGo);
+    deckEl.addEventListener('click', function (e) { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true); // a drag is not a tap
+    deckEl.setAttribute('tabindex', '0'); deckEl.setAttribute('aria-label', 'Clips. Use the left and right arrow keys for more.');
+    deckEl.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight') { e.preventDefault(); turn(1); } else if (e.key === 'ArrowLeft') { e.preventDefault(); turn(-1); } });
+    reels.forEach(function (el, i) {
       el.addEventListener('click', function () {
+        var lit = ((Math.round(cur) % N) + N) % N;
+        if (i !== lit) { turn(Math.round(wrap(i - cur))); return; } // a reel off to the side comes to the middle first
+        if (el.dataset.kind !== 'clip') return; // tours open the full tour in the viewer (data-watch)
         var v = el.querySelector('video'), loud = v.muted;
         reels.forEach(function (o) { o.querySelector('video').muted = true; o.classList.remove('loud'); });
         v.muted = !loud; el.classList.toggle('loud', loud);
         if (v.paused) v.play().catch(function () {});
       });
     });
-    layout();
+    layout(); cur = onIdx + shift; draw();
   }
 
   // phone: dock each sticky panel to the bottom edge using its real height

@@ -21,8 +21,20 @@ function jolt(k) { // the whole deck jumps when she lands, and settles
 function fallThere(G, a) { // between the plane and the floor the camera falls with her
   const from = leaves(G), to = shelf(), k = ease(a), s = mix(from.s, to.s * 1.25, k) * (1 + 0.35 * Math.sin(Math.PI * a)); return { x: mix(from.x, to.x, k), y: mix(from.y, to.y, ease(part(0.25, 1, a))) - Math.sin(Math.PI * a) * S.H * 0.04, s };
 }
-function shelf() { // a phone: in front of the deck, left of the reel that is lit. A desktop: on top of the first reel, riding it as the deck fans out
-  const w = reels[0].offsetWidth, d = rect(phone ? deck : reels[0]); return phone ? { x: S.W * 0.125, y: Math.min(S.H - 14, d.top + d.height / 2 + w * 8 / 9 + 6), s: 0.08 * S.H } : inView({ x: d.left + d.width * 0.5, y: d.top + 12, s: 0.072 * S.H });
+function shelf() { // a phone: in front of the deck, left of the reel that is lit. A desktop: on the ring of reels, out to the left of the heading so no words are behind her
+  const w = reels[0].offsetWidth;
+  if (phone) { const d = rect(deck); return { x: S.W * 0.125, y: Math.min(S.H - 14, d.top + d.height / 2 + w * 8 / 9 + 6), s: 0.08 * S.H }; }
+  const s = 0.072 * S.H, d = rect(deck), cx = d.left + d.width / 2, gap = w * 1.08, words = textBox();
+  const x = Math.max(s * 1.2, Math.min(words.left - s * 1.15, cx - gap * 0.9)), off = Math.abs(x - cx) / gap; // where the fan has fully dealt out
+  const h = w * 16 / 9 * (1 - Math.min(0.12, off * 0.04));
+  return inView({ x, y: d.top + d.height / 2 + off * 14 - h / 2 + 10, s });
+}
+let words0 = null, wordsAt = -1;
+function textBox() { // the heading and the line under it, measured by their letters, not their boxes
+  if (wordsAt === S.W && words0) return words0;
+  const r = document.createRange(); let left = Infinity;
+  for (const e of prod.querySelectorAll('h2, .lead')) { r.selectNodeContents(e); for (const b of r.getClientRects()) left = Math.min(left, b.left); }
+  wordsAt = S.W; words0 = { left: left === Infinity ? S.W * 0.3 : left }; return words0;
 }
 // the cards: each one leaves her hand and drops into its place
 function deal() {
