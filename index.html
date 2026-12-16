@@ -1,72 +1,167 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-tier="static" data-field="deep">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gichohi Gregory · Video Editing Portfolio</title>
-<meta name="description" content="Short-form video editing portfolio of Gichohi Gregory, a video editor and designer in Nairobi, Kenya.">
-<style>
-  :root { --bg:#0f0f10; --card:#18181b; --text:#f4f4f5; --muted:#a1a1aa; --accent:#e8b04b; }
-  * { box-sizing:border-box; }
-  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
-  header, main, footer { max-width:960px; margin:0 auto; padding:0 20px; }
-  header { padding-top:56px; padding-bottom:24px; }
-  h1 { font-size:clamp(28px,5vw,44px); margin:0 0 6px; letter-spacing:-.5px; }
-  .role { color:var(--accent); font-weight:600; margin:0 0 14px; }
-  .intro { color:var(--muted); max-width:640px; margin:0; }
-  .tools { display:flex; flex-wrap:wrap; gap:8px; margin:18px 0 0; padding:0; list-style:none; }
-  .tools li { border:1px solid #2e2e33; border-radius:999px; padding:4px 12px; font-size:14px; color:var(--muted); }
-  h2 { font-size:20px; margin:40px 0 16px; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:24px; }
-  .work { background:var(--card); border-radius:14px; overflow:hidden; }
-  .work video { display:block; width:100%; aspect-ratio:9/16; object-fit:cover; background:#000; }
-  .work .info { padding:14px 16px 18px; }
-  .work h3 { margin:0 0 4px; font-size:17px; }
-  .work .meta { color:var(--accent); font-size:13px; margin:0 0 8px; }
-  .work p { color:var(--muted); font-size:14px; margin:0; }
-  footer { padding:48px 20px 56px; color:var(--muted); font-size:14px; }
-  footer a { color:var(--text); }
-  a:focus-visible, video:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gichohi Gregory · Software, design and video, Nairobi</title>
+<meta name="description" content="Gichohi Gregory builds working software, from native macOS apps to full business systems, and edits the video that sells them. Nairobi, Kenya.">
+<meta property="og:title" content="Gichohi Gregory · Software, design and video">
+<meta property="og:description" content="Working software, plus design and video. Nairobi, Kenya.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://gregoryngatia.github.io/portfolio/">
+<meta property="og:image" content="https://gregoryngatia.github.io/portfolio/assets/share.jpg"> <!-- full address: link previews ignore short ones. Right once the page sits at the top of the site -->
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Vicky beside a gold GG in a white ring, and a card reading: Gregory wants to build yours.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b0b14">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230b0b14'/%3E%3Ctext x='16' y='22' font-family='system-ui' font-weight='700' font-size='15' text-anchor='middle' fill='%23ffd23f'%3EGG%3C/text%3E%3C/svg%3E">
+<script>
+// Pick the tier before first paint. static = no WebGL (plain page, no three.js download).
+(function () {
+  var d = document.documentElement, m = function (q) { return matchMedia(q).matches; };
+  var c = document.createElement('canvas'), gl2 = false;
+  try { gl2 = !!c.getContext('webgl2'); } catch (e) {}
+  var save = navigator.connection && navigator.connection.saveData;
+  var forced = /[?&]tier=(static|phone|desktop)/.exec(location.search);
+  var tier = 'desktop';
+  if (!gl2 || m('(prefers-reduced-motion: reduce)') || save) tier = 'static';
+  else if (m('(pointer: coarse)') || m('(max-width: 760px)') || (navigator.deviceMemory || 8) <= 4) tier = 'phone';
+  d.dataset.tier = forced ? forced[1] : tier;
+  d.classList.add('js');
+  // the GG intro: once per visit; never for reduced motion, Data Saver, a link to a section, or ?intro=0
+  var seen = false; try { seen = sessionStorage.getItem('gg-intro'); } catch (e) {}
+  if (!seen && !save && !m('(prefers-reduced-motion: reduce)') && !location.hash && !/[?&]intro=0/.test(location.search)) d.classList.add('intro');
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
 </head>
 <body>
-<header>
-  <h1>Gichohi Gregory</h1>
-  <p class="role">Video Editor &amp; Designer · Nairobi, Kenya · Available for remote work</p>
-  <p class="intro">I edit short-form video for brands and agencies: property tours, promos and social reels with clean cuts, captions, colour and motion graphics. I work for a digital marketing agency in Nairobi and previously edited for Vivara Real Estate.</p>
-  <ul class="tools" aria-label="Tools">
-    <li>Premiere Pro</li><li>After Effects</li><li>CapCut</li><li>Photoshop</li><li>Illustrator</li>
-  </ul>
+<a class="skip" href="#work">Skip to the work</a>
+<div id="ident"><video muted playsinline preload="auto" aria-label="The GG mark assembles from tiles"></video><button type="button" class="btn">Skip intro</button></div>
+<canvas id="gl" aria-hidden="true"></canvas>
+
+<header class="top">
+  <span class="who"><button class="gg" id="replay" type="button" aria-label="Play the GG intro again"><img src="media/greg.webp" alt="Gichohi Gregory" width="44" height="44"></button><a class="mark" href="#top">Gichohi Gregory</a></span>
+  <nav aria-label="Main"><a href="#work">Work</a><a href="#contact">Contact</a><a href="https://github.com/gregoryngatia">GitHub</a></nav>
 </header>
 
-<main>
-  <h2>Selected work</h2>
-  <div class="grid">
-    <article class="work">
-      <video controls preload="metadata" playsinline poster="media/vivara-royal-legend.jpg">
-        <source src="media/vivara-royal-legend.mp4" type="video/mp4">
-      </video>
-      <div class="info">
-        <h3>Royal Legend: property tour</h3>
-        <p class="meta">Vivara Real Estate · 1:23</p>
-        <p>Presenter-led listing tour for Instagram and TikTok: pacing the walkthrough, on-screen captions, branding and colour.</p>
+<main id="top">
+  <section class="station hero" data-station="hero" data-field="deep">
+    <div class="panel">
+      <p class="req"><img src="media/greg.webp" alt="" width="40" height="40"><span>Request from Gichohi Gregory, Nairobi</span></p>
+      <h1>Gregory wants to build yours.</h1>
+      <p class="lead">I build working software, from web apps to native macOS apps, and check every line before it ships. Approve the request to see the work.</p>
+      <p class="acts"><a class="btn" id="allow" href="#work">Allow</a><a class="deny" href="#contact">Deny</a></p>
+    </div>
+  </section>
+
+  <div id="work">
+    <section class="station" data-station="pitwall" data-field="indigo">
+      <div class="panel">
+        <h2>Pitwall</h2>
+        <p class="lead">Every Claude Code session in one floating macOS panel. Approve its requests and answer its questions without switching windows.</p>
+        <p>An open-source macOS app, now at v0.1.0. A local HTTP server receives Claude Code's hook events and holds each request open until you decide. Swift 6, SwiftUI and AppKit.</p>
+        <figure class="flat"><img src="media/pitwall-demo.webp" alt="Pitwall demo frame: a session asking to run npm install stripe, with Allow and Deny buttons" loading="lazy" width="1280" height="800"></figure>
+        <p class="acts"><button class="btn" type="button" data-watch="media/pitwall-demo.mp4" data-title="Pitwall demo · 0:29">Watch the demo</button><a class="link" href="https://github.com/gregoryngatia/agent-pitwall">Source on GitHub</a></p>
       </div>
-    </article>
-    <article class="work">
-      <video controls preload="metadata" playsinline poster="media/vivara-wilstone.jpg">
-        <source src="media/vivara-wilstone.mp4" type="video/mp4">
-      </video>
-      <div class="info">
-        <h3>Wilstone: property walkthrough</h3>
-        <p class="meta">Vivara Real Estate · 0:52</p>
-        <p>Short-form walkthrough of a residential listing, cut for vertical social feeds with brand watermark and colour grading.</p>
+    </section>
+
+    <section class="station" data-station="flashpet" data-field="berry">
+      <div class="panel">
+        <h2>FlashPet</h2>
+        <p class="lead">You just watched Focus mode: she spots the tabs pulling you away, asks, and closes them.</p>
+        <p class="does"><b>Hold Control and talk:</b> she types what you say.<br><b>Call her name:</b> she answers out loud.<br><b>Mac feeling slow:</b> she offers to quit apps you left idle.</p>
+        <p>She lives on your desktop, typing along while you work. A native macOS app in Swift, drawn from a Blender model.</p>
+        <figure class="flat"><img src="media/flashpet-demo.webp" alt="FlashPet demo frame: the pet typing at her laptop" loading="lazy" width="1280" height="800"></figure>
+        <p class="acts"><button class="btn" type="button" data-watch="media/flashpet-demo.mp4" data-title="FlashPet demo · 0:28">Watch the demo</button><a class="link" href="https://github.com/gregoryngatia/flashpet">Source on GitHub</a></p>
       </div>
-    </article>
+    </section>
+
+    <section class="station" data-station="machine" data-field="machine">
+      <div class="panel">
+        <h2 aria-label="Versaly Labs Comms"><span class="vl">VL</span> Comms</h2>
+        <p class="lead">An outreach desk for a small agency. It finds local businesses, scores them and drafts the first message, and nothing goes out until a person approves it.</p>
+        <p>An internal tool for Versaly Labs. Every send has to pass an 11-step guard that checks the emergency stop, consent, the do-not-contact list, duplicates, the daily limit and a named approval. Laptop and phone layouts. Next.js, Prisma and SQLite. The screens show its demo profile, with invented businesses.</p>
+        <figure class="flat"><img src="media/machine-today.webp" alt="The Today screen of the outreach tool: a pipeline of 15 demo prospects and the replies, calls and drafts waiting for an answer" loading="lazy" width="1600" height="909"></figure>
+        <p class="acts"><a class="btn" href="#contact">Ask for a walkthrough</a></p>
+      </div>
+    </section>
+
+    <section class="station production" data-station="vivara" data-field="lagoon">
+      <div class="reel-stage">
+        <div class="panel">
+          <p class="kicker">Production</p>
+          <h2>Made to stop the scroll.</h2>
+          <p class="lead">Short clips in my own caption style, and listing tours for Vivara Real Estate, cut for TikTok, Instagram and YouTube.</p>
+        </div>
+        <div class="deck">
+          <figure class="reel" data-kind="clip"><video muted loop playsinline preload="none" poster="media/clip-boat.webp" src="media/clip-boat.mp4"></video><figcaption><b>Sink a boat with bullets</b><span>GTA 6 clip · footage: Foltyn</span></figcaption><i class="snd-tag" aria-hidden="true"></i></figure>
+          <figure class="reel" data-kind="tour" data-watch="media/royal-legend.mp4" data-title="Royal Legend · 1:23" data-tall tabindex="0" role="button"><video muted loop playsinline preload="none" poster="media/royal-legend.webp" src="media/royal-legend-loop.mp4"></video><figcaption><b>Royal Legend</b><span>Listing tour · Vivara Real Estate</span></figcaption><i class="snd-tag" aria-hidden="true"></i></figure>
+          <figure class="reel" data-kind="clip"><video muted loop playsinline preload="none" poster="media/clip-mansion.webp" src="media/clip-mansion.mp4"></video><figcaption><b>Mansion robbery gone wrong</b><span>GTA 6 clip · footage: Foltyn</span></figcaption><i class="snd-tag" aria-hidden="true"></i></figure>
+          <figure class="reel" data-kind="tour" data-watch="media/wilstone.mp4" data-title="Wilstone · 0:52" data-tall tabindex="0" role="button"><video muted loop playsinline preload="none" poster="media/wilstone.webp" src="media/wilstone-loop.mp4"></video><figcaption><b>Wilstone</b><span>Listing tour · Vivara Real Estate</span></figcaption><i class="snd-tag" aria-hidden="true"></i></figure>
+          <figure class="reel" data-kind="clip"><video muted loop playsinline preload="none" poster="media/clip-bird.webp" src="media/clip-bird.mp4"></video><figcaption><b>The bird started it</b><span>GTA 6 clip · footage: ArthurTV</span></figcaption><i class="snd-tag" aria-hidden="true"></i></figure>
+        </div>
+        <p class="reel-hint">Tap a clip for sound, or a tour to watch it whole.</p>
+      </div>
+    </section>
   </div>
+
+  <section class="ledger" data-station="studio" data-field="green">
+    <div class="sheet">
+    <h2>Also in the studio</h2>
+    <ul>
+      <li><img class="shot" src="media/ict-demo.webp" alt="The ICT platform's public landing page, from its demo build for an invented institute" loading="lazy" width="960" height="600"><b>ICT institution platform</b><span>Admissions, classes, attendance, fees and certificates for ICT colleges. Django REST, React, TypeScript.</span><em>Private</em></li>
+      <li><img class="shot" src="media/melio-site.webp" alt="Melio Bay, the live restaurant site: Proper Kenyan lunch. Ready when you walk in." loading="lazy" width="960" height="600"><b><a href="https://melio-rms.vercel.app/">Melio</a></b><span>A restaurant system for Versaly Labs, live as Melio Bay: online ordering and table booking, point of sale on phones and laptops, a kitchen display, reservations and recipe-level stock, as an installable app. React, TypeScript, Express, PostgreSQL.</span><em>Live</em></li>
+      <li><img class="shot" src="media/cvfundi.webp" alt="The CV Fundi landing page: Applying everywhere, hearing nothing?" loading="lazy" width="960" height="600"><b><a href="https://gregoryngatia.github.io/cv-fundi/">CV Fundi</a></b><span>A landing page for a CV-writing service for Kenyan job seekers.</span><em>Live</em></li>
+      <li><img class="shot" src="media/salon-template.webp" alt="A salon site from the template, filled in for an invented salon" loading="lazy" width="960" height="600"><b>Salon sites</b><span>Salon and barbershop demo sites built from one template.</span><em>Demo on request</em></li>
+    </ul>
+    </div>
+  </section>
+
+  <section class="process" data-station="studio" data-field="pop">
+    <div class="sheet">
+    <h2>Got something in mind? Let’s build it together.</h2>
+    <p class="acts"><a class="btn" href="#contact">Tell me about it</a></p>
+    <ol>
+      <li><b>Plan.</b> Pin down what done looks like, the edge cases and how we'll test it.</li>
+      <li><b>Build.</b> Work in small, checked steps, with the right tool for each part.</li>
+      <li><b>Review.</b> Read every change. Nothing ships that I couldn't explain line by line.</li>
+      <li><b>Prove it.</b> Test on the real device and hand over with notes, not surprises.</li>
+    </ol>
+    <ul class="tools" aria-label="Tools"><li>React</li><li>TypeScript</li><li>Next.js</li><li>Node and Express</li><li>Supabase</li><li>PostgreSQL</li><li>Django</li><li>Python</li><li>Swift</li><li>SwiftUI</li><li>Three.js</li><li>Blender</li><li>Git</li><li>Premiere Pro</li><li>After Effects</li><li>Photoshop</li><li>Illustrator</li></ul>
+    </div>
+  </section>
+
+  <section class="contact" id="contact" data-station="contact" data-field="dusk">
+    <div class="sheet">
+    <h2>What should I build?</h2>
+    <form class="ask-form" id="brief" action="mailto:gregoryngatia82@gmail.com" method="get">
+      <label for="what">Tell me in a sentence and your email app opens with it written.</label>
+      <span class="field" data-ui><input id="what" name="body" placeholder="A site for my salon" autocomplete="off"><button type="submit" aria-label="Write the email">→</button></span>
+    </form>
+    <div class="me"><img src="media/greg.webp" alt="Gichohi Gregory" loading="lazy" width="96" height="96"><p class="direct">Open to remote work: web apps, websites, automation, design and video, fixed-price or hourly.</p></div>
+    <p class="acts chips"><a class="chip" href="mailto:gregoryngatia82@gmail.com">gregoryngatia82@gmail.com</a><a class="chip" href="https://www.linkedin.com/in/gichohi-gregory/">LinkedIn</a><a class="chip" href="https://github.com/gregoryngatia">GitHub</a></p>
+    </div>
+  </section>
 </main>
 
-<footer>
-  <p>Contact: <a href="mailto:gregoryngatia82@gmail.com">gregoryngatia82@gmail.com</a> · <a href="https://www.linkedin.com/in/gichohi-gregory/">LinkedIn</a> · <a href="https://github.com/gregoryngatia">GitHub</a></p>
+<footer data-field="dusk">
+  <p class="sign">Gichohi Gregory</p>
+  <p>Nairobi, 2026. Modelled in Blender, rendered with Three.js. <button class="snd" id="snd" type="button" hidden aria-pressed="false" data-src="">Sound off</button></p>
+  <a class="chip up" href="#"><span aria-hidden="true">↑</span>&nbsp;Back to top</a>
 </footer>
+
+<dialog id="viewer" aria-label="Video">
+  <div class="vbox"><p id="vtitle"></p><button class="link" type="button" id="vclose">Close</button></div>
+  <video id="vplay" controls playsinline preload="none"></video>
+</dialog>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script src="js/main.js"></script>
+<script src="js/vicky.js" defer></script>
 </body>
 </html>
