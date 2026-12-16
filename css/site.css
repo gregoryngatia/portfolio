@@ -308,3 +308,6 @@ html[data-tier=static] .reel{position:relative;left:auto;top:auto;transform:none
 [data-tier=phone] .reel{filter:none;transition:none;box-shadow:0 14px 28px rgb(0 0 0 / .4),0 0 0 3px rgb(255 255 255 / .1)}
 [data-tier=phone] .reel.on{box-shadow:0 14px 28px rgb(0 0 0 / .4),0 0 0 4px var(--accent)}
 [data-tier=phone] .reel::after{content:"";position:absolute;inset:0;background:#000;opacity:calc(1 - var(--b,1));transition:opacity .35s;pointer-events:none}
+/* the clip ring: a sideways swipe turns it, up and down still scrolls the page; the plain row's grid column stays the screen's width */
+html:not([data-tier=static]) .production .deck{touch-action:pan-y;user-select:none;-webkit-user-select:none;outline:none}
+html[data-tier=static] .production .reel-stage{grid-template-columns:minmax(0,1fr)}
