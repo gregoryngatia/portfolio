@@ -289,7 +289,7 @@ html[data-tier] main .production .panel{position:static;width:auto;max-width:820
 /* no 3D, no scroll scenes: a plain row of reels */
 html[data-tier=static] .production{min-height:0}
 html[data-tier=static] .production .reel-stage{position:static;height:auto}
-html[data-tier=static] .deck{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;min-height:0;padding:24px 0}
+html[data-tier=static] .deck{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;min-height:0;padding:24px 0;justify-content:safe center}
 html[data-tier=static] .reel{position:relative;left:auto;top:auto;transform:none;flex:none;scroll-snap-align:center}
 @media (prefers-reduced-motion:reduce){.reel{transition:none}}
 /* Vicky the guide (js/vicky.js): above the page, never in the way of a tap */
