@@ -133,7 +133,7 @@
       var warm = r.top < innerHeight * 2 && r.bottom > -innerHeight; // only fetch footage once the row is close
       reels.forEach(function (el, i) {
         var off = wrap(i - at), on = deal > 0.95 && i === lit && !drag;
-        if (warm && !el._warm && Math.abs(off) <= 1.5) { var wv = el.querySelector('video'); el._warm = 1; wv.preload = 'auto'; wv.load(); } // centre clip and its neighbours load; the rest stay poster-only until they come near
+        if (warm && !el._warm && Math.abs(off) <= 1.5) { var wv = el.querySelector('video'); el._warm = 1; wv.preload = 'auto'; } // centre clip and its neighbours load; the rest stay poster-only until they come near
         var x = off * gap * deal;
         el.style.visibility = Math.abs(x) > far ? 'hidden' : '';
         el.style.setProperty('--x', x + 'px');
