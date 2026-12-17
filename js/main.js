@@ -78,7 +78,7 @@
     var own = [].slice.call(ringDeck.querySelectorAll('.reel'));
     var copies = 3;
     if (root.dataset.tier !== 'static' && own.length) {
-      var rw = own[0].offsetWidth || 200, rgap = rw * (root.dataset.tier === 'phone' ? 0.42 : 1.08);
+      var rw = own[0].offsetWidth || 200, rgap = rw * (root.dataset.tier === 'phone' ? 0.92 : 1.22);
       var side = Math.ceil((Math.max(innerWidth, screen.width || 0) / 2 + rw) / rgap) + 1; // enough reels that the one jumping ends is off the screen
       copies = Math.max(2, Math.ceil((2 * side + 1) / own.length));
     }
@@ -126,12 +126,14 @@
     var clamp01 = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
     var ease = function (v) { return v * v * (3 - 2 * v); };
     var wrap = function (v) { v = ((v % N) + N) % N; return v > N / 2 ? v - N : v; };
-    var gapNow = function () { return reels[0].offsetWidth * (root.dataset.tier === 'phone' ? 0.42 : 1.08); }; // phones overlap the fan; wide screens lay it flat
+    var gapNow = function () { return reels[0].offsetWidth * (root.dataset.tier === 'phone' ? 0.92 : 1.22); }; // spaced so each title shows; the lit reel stands out by size and ring
     var draw = function () {
       var w = reels[0].offsetWidth, gap = gapNow(), at = cur + drag, lit = ((Math.round(at) % N) + N) % N, far = innerWidth / 2 + w * 1.2;
       var r = prod.getBoundingClientRect(), visible = r.top < innerHeight && r.bottom > innerHeight * 0.75; // a reel on its way out stops: playing on costs a phone half its frames
+      var warm = r.top < innerHeight * 2 && r.bottom > -innerHeight; // only fetch footage once the row is close
       reels.forEach(function (el, i) {
         var off = wrap(i - at), on = deal > 0.95 && i === lit && !drag;
+        if (warm && !el._warm && Math.abs(off) <= 1.5) { var wv = el.querySelector('video'); el._warm = 1; wv.preload = 'auto'; wv.load(); } // centre clip and its neighbours load; the rest stay poster-only until they come near
         var x = off * gap * deal;
         el.style.visibility = Math.abs(x) > far ? 'hidden' : '';
         el.style.setProperty('--x', x + 'px');
