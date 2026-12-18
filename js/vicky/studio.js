@@ -12,7 +12,10 @@ export const soon = ['fall', 'armour', 'idle_b', 'hover_b', 'plane', 'punch', 's
 export const until = () => Infinity;
 let woken = false;
 export function init() { if (phone) led.style.overflowX = proc.style.overflowX = 'clip'; } // a card pushed sideways must not make the page wider: phones zoom out when it does
-let hit = false, tossed = -1;
+let hit = false, tossed = -1, gate = 1;
+function reelGate(g) { // desktop: the reels stay piled until she hits the ground, then jump out (main.js reads __reelGate; unset = no wait)
+  g = phone ? 1 : g; if (g === gate) return; gate = g; window.__reelGate = g >= 1 ? undefined : g; dispatchEvent(new Event('reelgate'));
+}
 const big = () => (phone ? 0.058 * S.H : Math.min(0.074 * S.H, S.W * 0.05));   // her size on the page's own cards
 function jolt(k) { // the whole deck jumps when she lands, and settles
   const j = k > 0 && k < 1 ? Math.exp(-5 * k) * Math.sin(k * 26) : 0;
@@ -23,7 +26,9 @@ function fallThere(G, a) { // between the plane and the floor the camera falls w
 }
 function shelf() { // a phone: in front of the deck, left of the reel that is lit. A desktop: on the ring of reels, out to the left of the heading so no words are behind her
   const w = reels[0].offsetWidth;
-  if (phone) { const d = rect(deck); return { x: S.W * 0.125, y: Math.min(S.H - 14, d.top + d.height / 2 + w * 8 / 9 + 6), s: 0.08 * S.H }; }
+  if (phone) { // below the lit reel, so no caption is behind her: her hair (3 sizes above her feet) stops at the reel's foot, and she shrinks if the room is short
+    const d = rect(deck), foot = d.top + d.height / 2 + w * 8 / 9 + 6, sz = clamp((S.H - 14 - foot) / 3.05, 0.04 * S.H, 0.08 * S.H); return { x: S.W * 0.125, y: Math.min(S.H - 14, foot + sz * 3.05), s: sz };
+  }
   const s = 0.072 * S.H, d = rect(deck), cx = d.left + d.width / 2, gap = w * 1.08, words = textBox();
   const x = Math.max(s * 1.2, Math.min(words.left - s * 1.15, cx - gap * 0.9)), off = Math.abs(x - cx) / gap; // where the fan has fully dealt out
   const h = w * 16 / 9 * (1 - Math.min(0.12, off * 0.04));
@@ -65,19 +70,19 @@ function scene(G, y, now) {
   if (!woken) { woken = true; cards.forEach((c) => { const i = c.querySelector('img'); i.loading = 'eager'; i.decode().catch(() => {}); }); } // the cards' pictures are ready before she deals them
   const a = atLeast('fall', 1.5, part(-1.0, LANDS, p), rect(deck).bottom), down = a >= 1 ? atLeast('land', 2, part(LANDS, LANDS + 0.5, p), rect(deck).bottom) : atLeast('land', 0.01, 0);
   if (a < 1) { // ---- falling
-    jolt(0); hit = false; const at = fallThere(G, a); speed(0, 0, { x: 0, y: 0, w: W, h: H }, ['#fff']);
+    reelGate(0); jolt(0); hit = false; const at = fallThere(G, a); speed(0, 0, { x: 0, y: 0, w: W, h: H }, ['#fff']);
     const g = fx; for (let i = 0; i < 22; i++) { const x = W * ((i * 0.618) % 1), L = H * (0.1 + 0.18 * ((i * 0.37) % 1)), yy = H * 1.2 - ((S.t * 1.9 + i * 0.173 + a * 2) % 1.5) * H; g.globalAlpha = 0.4 * Math.sin(Math.PI * clamp(a * 1.1)); g.strokeStyle = ['#ffffff', '#2fb4ff', '#ff6b01'][i % 3]; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x, yy); g.lineTo(x, yy + L); g.stroke(); } g.globalAlpha = 1;
     if (a < 0.5) { const v = view(G.box.vl); still('plane', v, 0.35 + a * 6, 0.1, 1.8 + a * 7, now); } // the plane flies on without her
     return { clip: 'fall', f: a * 33, ...at };
   }
   // ---- the landing, and the reels
-  const floor = shelf(), sh = rect(sheet), edge = { x: phone ? W * 0.2 : sh.left + sh.width * 0.16, y: sh.top + 2, s: s * 1.12 }, leave = atLeast('leave', 1.9, due(leap(floor.y, (phone ? 0.62 : 0.3) * H, edge.y, 0.84 * H), edge.y), edge.y), d = deal(), hand = { x: edge.x + edge.s * 0.7, y: edge.y - edge.s * 1.5 };
-  place(d, hand);
+  const floor = shelf(), sh = rect(sheet), edge = { x: phone ? W * 0.2 : sh.left + sh.width * 0.16, y: sh.top + 2, s: s * 1.12 }, q = atLeast('show', 0.5, part(LANDS + 0.5, LANDS + 0.66, p)), hold = !phone && (down < 1 || q < 1), leave = atLeast('leave', 1.9, hold ? 0 : due(leap(floor.y, (phone ? 0.62 : 0.3) * H, edge.y, 0.84 * H), edge.y), edge.y), d = deal(), hand = { x: edge.x + edge.s * 0.7, y: edge.y - edge.s * 1.5 };
+  place(d, hand); reelGate(leave > 0 ? 1 : part(0.1, 0.5, down));
   if (leave <= 0) {
     const k = down, w = part(0, 0.68, k); jolt(part(0.04, 0.84, k)); if (!hit && k > 0.04 && k < 0.4) { hit = true; buzz([40, 30, 20]); }
     if (w > 0 && w < 1) { const g = before(); g.globalAlpha = (1 - w) * 0.9; g.strokeStyle = '#bfe9ff'; g.lineWidth = 8 * (1 - w) + 1; for (const q of [1, 0.62]) { g.beginPath(); g.ellipse(floor.x, floor.y, floor.s * 5 * out(w) * q, floor.s * 1.25 * out(w) * q, 0, 0, 7); g.stroke(); } g.globalAlpha = 1; }
     if (k < 1) { tiles(before(), floor.x, floor.y - 1.5 * floor.s, floor.s * 0.11, floor.s * 2.1, part(0.4, 1, k), 40, 5, ['#ff4fa0', '#ffffff', '#2fb4ff', '#ffa3cf']); return { clip: 'punch', f: k * 27, ...floor, s: floor.s * mix(1.25, 1, ease(part(0.2, 0.8, k))) }; }
-    const q = atLeast('show', 0.5, part(LANDS + 0.5, LANDS + 0.66, p)); return q < 1 ? { clip: 'show_in', f: q * 7, ...floor } : { clip: 'show_b', f: S.t * 8, ...floor };
+    return q < 1 ? { clip: 'show_in', f: q * 7, ...floor } : { clip: 'show_b', f: S.t * 8, ...floor };
   }
   jolt(0);
   if (leave < 1) return { ...hop(leave, inView(floor), inView(edge), 1.2, 'flyto_b') };
@@ -129,4 +134,4 @@ function process(H, W, s, top) {
   if (down > 0 && down < 1) return hop(down, inView(seat), last, 0.6);
   return { clip: 'type_y', f: S.t * 11, ...(down >= 1 ? last : seat) };
 }
-export function rest() { jolt(0); deck.style.translate = ''; cards.concat(steps).forEach((c) => { c.style.translate = c.style.rotate = c.style.scale = c.style.visibility = ''; }); row.style.overflow = ''; }
+export function rest() { reelGate(1); jolt(0); deck.style.translate = ''; cards.concat(steps).forEach((c) => { c.style.translate = c.style.rotate = c.style.scale = c.style.visibility = ''; }); row.style.overflow = ''; }

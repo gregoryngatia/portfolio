@@ -23,10 +23,10 @@ export function init() {
   if (!from || !after) return;
   const css = el('style');
   css.textContent = '.vfilm{position:relative;z-index:3;height:' + SCREENS * 100 + 'vh;height:' + SCREENS * 100 + 'svh;margin:-50vh 0 ' + -OVER * 100 + 'vh;margin:-50svh 0 ' + -OVER * 100 + 'svh;pointer-events:none}' +
-    '[data-tier=static] .vfilm{display:none}.vfilm>div{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;visibility:hidden}.vfilm.on>div{visibility:visible}' +
+    '[data-tier=static] .vfilm{display:none}.vfilm>div{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;visibility:hidden}.vfilm.on>div{visibility:visible}' +
     '.vfilm b{position:absolute;inset:0;opacity:0;background:linear-gradient(#08091a,#1e1c42)}.vfilm u{position:absolute;inset:0;opacity:0;background:#fffcf0}.vfilm canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}' +
     '.vfilm i{position:absolute;left:0;right:0;height:7%;background:#000;transform:scaleY(0);top:0;transform-origin:50% 0}.vfilm i+i{top:auto;bottom:0;transform-origin:50% 100%}[data-tier=phone] .vfilm i{display:none}' +
-    '.vfilm button{position:absolute;z-index:1;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));min-height:44px;padding:0 20px;border:0;border-radius:999px;background:rgb(28 28 48 / .72);color:#fff;font:500 1rem/1 var(--face,sans-serif);cursor:pointer;pointer-events:auto;visibility:hidden}.vfilm.on button{visibility:visible}';
+    '.vfilm button{position:absolute;z-index:1;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));bottom:calc(max(16px,env(safe-area-inset-bottom)) + 100lvh - 100dvh);min-height:44px;padding:0 20px;border:0;border-radius:999px;background:rgb(28 28 48 / .72);color:#fff;font:500 1rem/1 var(--face,sans-serif);cursor:pointer;pointer-events:auto;visibility:hidden}.vfilm.on button{visibility:visible}';
   document.head.append(css);
   box = el('div', 'vfilm'); stage = el('div'); canvas = el('canvas'); g = canvas.getContext('2d'); bars = [el('i'), el('i')]; skip = el('button'); dark = el('b'); flash = el('u');
   canvas.setAttribute('aria-hidden', 'true'); skip.type = 'button'; skip.textContent = 'Skip';

@@ -50,7 +50,7 @@
     // entrances: heading, then text, then the rest, once per section
     root.classList.add('rv-on');
     var rio = new IntersectionObserver(function (es) {
-      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); rio.unobserve(e.target); } });
+      es.forEach(function (e) { if (e.isIntersecting || e.boundingClientRect.bottom <= 0) { e.target.classList.add('in'); rio.unobserve(e.target); } }); // also what a fast scroll went past
     }, { rootMargin: '0px' }); // no bottom inset: phone cards are docked to the very bottom edge
     document.querySelectorAll('main section:not(.hero)').forEach(function (s) {
       s.querySelectorAll('h2, .lead, .panel > p, li, .tools, form, .direct').forEach(function (el, i) {
@@ -154,12 +154,14 @@
         lastOn = playing;
       }
     };
-    var settle = function () { // the ring glides to the reel it is turned to
+    var settleAt = 0;
+    var settle = function (ts) { // the ring glides to the reel it is turned to, by the clock, so a slow frame still gets there on time
       anim = 0;
+      var dt = settleAt ? Math.min(12, (ts - settleAt) / 16.7) : 1; settleAt = ts;
       var target = onIdx + shift, d = target - cur;
-      cur = Math.abs(d) < 0.01 || still ? target : cur + d * 0.2;
+      cur = Math.abs(d) < 0.01 || still ? target : cur + d * (1 - Math.pow(0.8, dt));
       draw();
-      if (cur !== target) anim = requestAnimationFrame(settle);
+      if (cur !== target) anim = requestAnimationFrame(settle); else settleAt = 0;
     };
     var go = function () { if (!anim) anim = requestAnimationFrame(settle); };
     var layout = function () {
@@ -167,13 +169,14 @@
       var r = prod.getBoundingClientRect();
       var p = clamp01(-r.top / Math.max(1, r.height - innerHeight));
       deal = still ? 1 : ease(clamp01(p / DEAL_END));
+      if (window.__reelGate !== undefined) deal = Math.min(deal, window.__reelGate); // on a desktop the reels jump out when she lands
       var was = onIdx;
       onIdx = Math.min(uniq - 1, Math.floor(clamp01((p - DEAL_END) / (1 - DEAL_END)) * uniq));
       if (onIdx !== was) go(); else draw();
     };
     var turn = function (by) { shift += by; go(); };
     addEventListener('scroll', function () { if (!rtick) rtick = requestAnimationFrame(layout); }, { passive: true });
-    addEventListener('resize', layout);
+    addEventListener('resize', layout); addEventListener('reelgate', layout);
     // a sideways scroll (trackpad, or shift and the wheel) turns the ring a reel at a time
     var wheelSum = 0, wheelAt = 0;
     deckEl.addEventListener('wheel', function (e) {

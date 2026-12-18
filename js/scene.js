@@ -24,11 +24,10 @@ const CLUSTER = { hero: V(-1.6, 3, -6), pitwall: V(3.4, 2.4, -2), flashpet: V(-3
 const SCREENS = {
   SCR_pitwall: ['media/pitwall-demo.mp4', 'media/pitwall-demo.webp', 3], // third value: seconds of title card to skip
   SCR_flashpet: ['media/flashpet-demo.mp4', 'media/flashpet-demo.webp', 3],
-  SCR_royal: ['media/royal-legend-loop.mp4', 'media/royal-legend.webp'],
-  SCR_wilstone: ['media/wilstone-loop.mp4', 'media/wilstone.webp'],
   SCR_machine: [null, 'media/machine-today.webp'], // stills from the tool's demo profile (invented businesses)
   SCR_machine_phone: [null, 'media/machine-phone.webp'],
 };
+const BLANK = new Set(['SCR_royal', 'SCR_wilstone']);
 // tiles each station assembles from, in its chapter's colours; the GG is built from all of them
 const TILES = {
   hero: [0xffd23f, 0x8476ff, 0xff4fa0, 0x50c8ff], pitwall: [0x8476ff, 0xb9b0ff, 0xffffff, 0x4540b8],
@@ -75,7 +74,9 @@ export async function start({ tier }) {
     const st = { id, root, a: -1, mats: [], videos: [], meshes: [] };
     root.traverse((o) => {
       if (!o.isMesh) return;
-      if (SCREENS[o.name]) {
+      if (BLANK.has(o.name)) { // Vivara tours are off: a dark screen, nothing to download
+        o.material = new THREE.MeshBasicMaterial({ color: 0x0b1a24, toneMapped: false });
+      } else if (SCREENS[o.name]) {
         const [src, poster, skip = 0] = SCREENS[o.name];
         const tex = posterLoader.load(poster); tex.colorSpace = THREE.SRGBColorSpace; tex.flipY = false;
         tex.anisotropy = 8;
@@ -222,7 +223,7 @@ export async function start({ tier }) {
   function loop() {
     if (!run || dead) return;
     if (window.__abort3d) { shutdown(); return; }
-    const dt = Math.min(clock.getDelta(), 0.05);
+    const dt = Math.min(clock.getDelta(), 0.2);
     frame(dt);
     adapt();
     if (!dead) raf = requestAnimationFrame(loop);

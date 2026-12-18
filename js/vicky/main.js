@@ -31,7 +31,7 @@ let last = 0, at = 0, playing = null, errors = 0;
 function frame(now) {
   requestAnimationFrame(frame);
   if (root.dataset.tier === 'static') { if (playing) quit(); return; }
-  S.dt = Math.min(3, (now - last) / 16.7); last = now; S.t = now / 1000; hurry(scrollY);
+  S.dt = Math.min(10, (now - last) / 16.7); last = now; S.t = now / 1000; hurry(scrollY);
   at = Math.abs(scrollY - at) > JUMP * S.H ? scrollY : follow(at, scrollY, CHASE); if (Math.abs(scrollY - at) < 0.3) at = scrollY; S.y = story(at); // S.y: where the story is
   wipe();
   const f = film.play(), after = f === 'done' || S.y > G.flash, scene = S.y < hero.until(G) ? hero : after ? LATER.find((s) => S.y < s.until(G)) : f === 'film' ? null : pitwall;

@@ -96,6 +96,9 @@ h1{font-size:clamp(2.6rem,4.4vw,4.4rem);line-height:.98;letter-spacing:-.04em;ma
 .station h2{font-size:var(--step-head);line-height:.95;margin-bottom:28px}
 .lead{font-size:var(--step-lead);line-height:1.3;margin-bottom:16px}
 .panel>p:not(.lead):not(.acts){max-width:56ch}
+.panel>.status{margin-top:14px;font-size:var(--step-small);line-height:1.4;color:rgb(255 255 255 / .85)}
+.ledger ul li>span.status{grid-column:1/-1;grid-row:4;font-size:var(--step-small);line-height:1.4;color:rgb(255 255 255 / .9)}
+.ledger ul li:nth-child(4)>span.status{color:rgb(11 11 20 / .8)}
 .flat{margin:28px 0}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:420px}
 .panel .acts{margin-top:28px}
@@ -121,7 +124,7 @@ h1{font-size:clamp(2.6rem,4.4vw,4.4rem);line-height:.98;letter-spacing:-.04em;ma
 .ledger li:nth-child(4) em{background:rgb(11 11 20 / .14);color:var(--dark)}
 .ledger em{font-style:normal;align-self:start;padding:2px 12px;border-radius:var(--pill);background:rgb(255 255 255 / .12);font-size:var(--step-small);color:var(--ink);white-space:nowrap}
 /* narrow cards: the pill sits above the title instead of running into it */
-@media (max-width:1180px){.ledger li{grid-template-columns:1fr}.ledger li em{grid-row:2;justify-self:start}.ledger li b{grid-row:3}.ledger li > span:not(.shot){grid-row:4}}
+@media (max-width:1180px){.ledger li{grid-template-columns:1fr}.ledger li em{grid-row:2;justify-self:start}.ledger li b{grid-row:3}.ledger li > span:not(.shot){grid-row:4}.ledger ul li>span.status{grid-row:5}}
 
 /* process: the one bright ground */
 .process{padding:clamp(96px,12vw,200px) var(--m)}
@@ -188,13 +191,13 @@ html[data-tier=static] [data-field=dusk]{background:linear-gradient(160deg,#ff4f
 html.gl-on #gl{opacity:1}
 [data-tier=phone] .flat,[data-tier=desktop] .flat{display:none}
 [data-tier=phone] .station,[data-tier=desktop] .station{min-height:190vh;position:relative;padding-top:0;padding-bottom:0}
-[data-tier=desktop] .panel{position:sticky;top:max(96px,calc(50svh - 260px));width:min(560px,42vw);margin-top:12vh;padding:40px 40px 36px;background:var(--tile);border-radius:36px;box-shadow:var(--tile-shadow)}
+[data-tier=desktop] .panel{position:sticky;top:max(24px,min(max(96px,calc(50svh - 260px)),calc(100svh - 640px)));width:min(560px,42vw);margin-top:12vh;padding:40px 40px 36px;background:var(--tile);border-radius:36px;box-shadow:var(--tile-shadow)}
 [data-tier=phone] .panel{position:sticky;top:calc(100svh - var(--ph,360px) - 12px);background:var(--tile);border-radius:var(--r-card);box-shadow:var(--tile-shadow);padding:22px 20px 20px;margin:0 -4px}
 [data-tier=phone] .panel{opacity:var(--out,1);transform:translateY(calc((1 - var(--out,1)) * 48px)) scale(calc(.92 + .08 * var(--out,1)));transform-origin:50% 100%}
 [data-tier=phone] .station.hero{min-height:160vh}
 [data-tier=desktop] .station.hero{min-height:150vh}
 [data-tier=phone] .station h1,[data-tier=phone] .station h2{font-size:clamp(2.6rem,12vw,3.4rem);margin-bottom:12px}
-[data-tier=phone] .panel>p:not(.lead):not(.acts):not(.req):not(.does){display:none}
+[data-tier=phone] .panel>p:not(.lead):not(.acts):not(.req):not(.does):not(.status){display:none}
 .panel>.does{margin-bottom:14px}
 [data-tier=phone] .panel>.does{margin-bottom:14px;font-size:.95rem;line-height:1.45}
 [data-tier=phone] .panel .acts{margin-top:18px}
@@ -284,6 +287,7 @@ html[data-tier] main .production .panel{position:static;width:auto;max-width:820
 .reel[data-kind=clip] .snd-tag::after{content:"Tap for sound"}
 .reel[data-kind=clip].loud .snd-tag::after{content:"Sound on"}
 .reel-hint{font-size:var(--step-small);opacity:.8;text-align:center}
+[data-tier=phone] .reel-hint{padding-left:25vw;text-wrap:balance} /* Vicky stands at the left */
 [data-tier=phone] .production{--rw:min(44vw,34svh);min-height:360vh}
 [data-tier=phone] .production h2{font-size:clamp(2.2rem,10vw,3rem)}
 /* no 3D, no scroll scenes: a plain row of reels */
@@ -298,6 +302,7 @@ html[data-tier=static] .reel{position:relative;left:auto;top:auto;transform:none
 .vicky.fast{filter:drop-shadow(-18px 0 0 rgb(255 210 63 / .35)) drop-shadow(-36px 0 0 rgb(255 79 160 / .2))}
 /* the reel stage has its own ground, so the 3D studio cluster cannot slide in over its heading */
 .production .reel-stage{background:#06304a}
+[data-tier=phone] .production .reel-stage{box-shadow:0 calc(100lvh - 100svh) 0 #06304a} /* fills the strip a hidden toolbar uncovers */
 /* the plain version: reels big enough to watch on a phone, and the contact card wide enough for its two columns */
 @media (max-width:760px){html[data-tier=static] .production{--rw:62vw}}
 @media (min-width:1000px){html[data-tier=static] .contact .sheet{max-width:1040px}}
