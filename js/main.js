@@ -96,12 +96,18 @@
     }
   }
 
+  // the studio's pictures are small, and late if they wait behind Vicky's film: they come with the first scroll
+  addEventListener('scroll', function () {
+    document.querySelectorAll('.ledger .shot').forEach(function (i) { i.fetchPriority = 'high'; i.loading = 'eager'; });
+  }, { once: true, passive: true });
+
   // video viewer (full clips, with sound, only fetched when asked for)
   var dlg = document.getElementById('viewer'), vid = document.getElementById('vplay');
   document.querySelectorAll('[data-watch]').forEach(function (b) {
     b.addEventListener('click', function () {
       document.getElementById('vtitle').textContent = b.dataset.title;
       dlg.classList.toggle('tall', b.hasAttribute('data-tall'));
+      dispatchEvent(new Event('viewer')); // her packs make way (pack.js)
       vid.src = b.dataset.watch;
       if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
       vid.play().catch(function () {});
