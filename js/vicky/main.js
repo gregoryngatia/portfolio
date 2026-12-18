@@ -62,4 +62,4 @@ async function start() {
   auto.init(); addEventListener('resize', () => { resize(); measure(); }); setInterval(measure, 700);
   requestAnimationFrame(frame); window.__vicky = { G, S, film: film.state, where };
 }
-start().catch((e) => { quit(); console.warn('no Vicky:', e && e.message); });
+start().catch((e) => { quit(); console.warn('no Vicky:', e && e.message); if (window.__noVicky) window.__noVicky(); });

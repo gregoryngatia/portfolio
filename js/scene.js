@@ -174,7 +174,7 @@ export async function start({ tier }) {
     if (dead) return;
     dead = true; run = false; cancelAnimationFrame(raf); pauseAll();
     renderer.dispose();
-    if (reason) window.__toStatic(reason);
+    if (reason) window.__drop3d(reason);
   }
   document.addEventListener('visibilitychange', () => { if (dead) return; run = !document.hidden; if (run) { clock.getDelta(); kick(); } else pauseAll(); });
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); shutdown('WebGL context lost'); });
@@ -229,7 +229,7 @@ export async function start({ tier }) {
     if (!dead) raf = requestAnimationFrame(loop);
   }
 
-  // drop quality when frames run long; a phone that still struggles gets the static page
+  // drop quality when frames run long; a phone that still struggles goes on without the 3D
   function adapt() {
     const now = performance.now(), ft = now - last; last = now; frames++;
     if (frames < 40) return;

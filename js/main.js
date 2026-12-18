@@ -253,17 +253,18 @@
     });
   }
 
-  function toStatic(reason) {
+  // Of the 3D only the GG is ever seen, so losing it costs the page nothing else. Without Vicky it is the plain page.
+  function drop3d(reason) {
     if (reason) console.warn('3D off:', reason);
-    root.dataset.tier = 'static';
-    root.classList.remove('gl-on');
+    root.classList.remove('gl-on'); root.classList.add('gl-off');
   }
-  window.__toStatic = toStatic;
+  window.__drop3d = drop3d;
+  window.__noVicky = function () { root.dataset.tier = 'static'; window.__abort3d = true; drop3d(); };
 
   var tier = root.dataset.tier;
   if (tier === 'static') return;
   dock();
-  var timer = setTimeout(function () { toStatic('load timeout'); window.__abort3d = true; }, LOAD_TIMEOUT_MS);
+  var timer = setTimeout(function () { drop3d('load timeout'); window.__abort3d = true; }, LOAD_TIMEOUT_MS);
   import('./scene.js')
     .then(function (m) { return m.start({ tier: tier }); })
     .then(function () {
@@ -272,5 +273,5 @@
       dock();
       root.classList.add('gl-on');
     })
-    .catch(function (e) { clearTimeout(timer); toStatic(e && e.message); });
+    .catch(function (e) { clearTimeout(timer); drop3d(e && e.message); });
 })();

@@ -188,7 +188,7 @@ html[data-tier=static] [data-field=dusk]{background:linear-gradient(160deg,#ff4f
 
 /* 3D tiers: transparent canvas between the chapter colour and the text */
 [data-tier=phone] #gl,[data-tier=desktop] #gl{display:block;position:fixed;inset:0;width:100%;height:100%;z-index:1;opacity:0;transition:opacity 1.2s ease}
-html.gl-on #gl{opacity:1}
+html.gl-off #gl{display:none} /* vicky.css shows the canvas, and only where the GG stands */
 [data-tier=phone] .flat,[data-tier=desktop] .flat{display:none}
 [data-tier=phone] .station,[data-tier=desktop] .station{min-height:190vh;position:relative;padding-top:0;padding-bottom:0}
 [data-tier=desktop] .panel{position:sticky;top:max(24px,min(max(96px,calc(50svh - 260px)),calc(100svh - 640px)));width:min(560px,42vw);margin-top:12vh;padding:40px 40px 36px;background:var(--tile);border-radius:36px;box-shadow:var(--tile-shadow)}
@@ -294,7 +294,7 @@ html[data-tier] main .production .panel{position:static;width:auto;max-width:820
 html[data-tier=static] .production{min-height:0}
 html[data-tier=static] .production .reel-stage{position:static;height:auto}
 html[data-tier=static] .deck{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;min-height:0;padding:24px 0;justify-content:safe center}
-html[data-tier=static] .reel{position:relative;left:auto;top:auto;transform:none;flex:none;scroll-snap-align:center}
+html[data-tier=static] .reel{visibility:visible!important;position:relative;left:auto;top:auto;transform:none;flex:none;scroll-snap-align:center}
 @media (prefers-reduced-motion:reduce){.reel{transition:none}}
 /* Vicky the guide (js/vicky.js): above the page, never in the way of a tap */
 .vicky{position:fixed;left:0;top:0;z-index:30;pointer-events:none;background-repeat:no-repeat;opacity:0;transition:opacity .25s;will-change:transform}
