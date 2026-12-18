@@ -4,7 +4,10 @@ import { S, board, phone, el, props, part, ease, mix, out, spring, clamp, view, 
 import { info } from './clips.js';
 import { path } from './path.js';
 import { glide, buzz } from './scroll.js';
-const FROM = -0.85, OFF = [FROM, -0.16], SEAT = [-0.16, 0.2], SITS = [-0.04, 0.34], TAB = [1.06, 1.34], TURNS = [1.16, 1.36], ASKS = [1.32, 1.5], YES = 2.06, FLIP = [2.12, 3.1], ROOM = [0.98, 1.3];
+import { skipped } from './film.js';
+export const FROM = -0.85;
+const drop = () => S.H * (phone && skipped() ? 0.06 : 0.34); // how high above her seat she begins; flown to on a phone, low enough to be seen whole
+const OFF = [FROM, -0.16], SEAT = [-0.16, 0.2], SITS = [-0.04, 0.34], TAB = [1.06, 1.34], TURNS = [1.16, 1.36], ASKS = [1.32, 1.5], YES = 2.06, FLIP = [2.12, 3.1], ROOM = [0.98, 1.3];
 const tab = board('', 'v-tab'), ask = board('Close this one?<div><button type="button" class="yes">Yes</button><button type="button">Not now</button></div>', 'v-ask', 'FlashPet demo: she asks before closing a distracting tab');
 const [yes, later] = ask.querySelectorAll('button'), keys = ['H', 'E', 'Y'].map((c) => { const k = el('div', 'v-key', c); k.setAttribute('aria-hidden', 'true'); props.append(k); return { e: k, hit: -9 }; });
 let spare = false, next = 0, here = false;
@@ -12,6 +15,7 @@ export const name = 'flashpet';
 export const soon = ['unsuit_p', 'sit_p', 'type_p', 'ask_p', 'asks_p', 'flip', 'dash_o', 'seat'];
 export const until = (G) => G.vl - 0.42 * S.H;
 export function init(G) {
+  G.flashDoor = () => { const [x, y, s] = spot(view(G.box.flashpet, phone ? 1.26 : 1.2, 0, -0.62), 0, -0.2, 0); return { x, y: y - drop(), s }; }; // where she bursts out of her suit
   yes.addEventListener('click', () => { spare = false; buzz(20); glide(G.real(G.flash + 3.12 * S.H), 4200); });
   later.addEventListener('click', () => { spare = true; buzz(12); glide(G.real(G.flash + 3.12 * S.H), 4200); });
   // the keys you press show up beside her: only here, only letters, and nothing is kept
@@ -52,7 +56,7 @@ export function play(G, y, now) {
 
   const home = spot(v, X, -0.2, 0), vl = { x: phone ? W * 0.3 : G.box.vl.x + G.box.vl.w * 0.2 };
   let at = { x: home[0], y: home[1], s: home[2] };
-  if (p < SEAT[1]) { const d = part(FROM, -0.5, p); at.y -= (1 - out(d)) * H * 0.34; }
+  if (p < SEAT[1]) { const d = part(FROM, -0.5, p); at.y -= (1 - out(d)) * drop(); }
   if (p < OFF[1]) { // her suit leaves as tiles
     const k = part(OFF[0] + 0.28, OFF[1] + 0.1, p); tiles(before(), at.x, at.y - 1.5 * at.s, at.s * 0.11, at.s * 2.1, k, 44, 3); return { clip: 'unsuit_p', f: part(...OFF, p) * 27, ...at };
   }

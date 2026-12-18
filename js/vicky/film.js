@@ -17,8 +17,13 @@ export function seek(k) { scrollTo({ top: top() + k * (box.offsetHeight - S.H), 
 let hop = false;
 // where she stands in its opening, as parts of the picture: feet across and down, and her unit. Measured in Blender (hush.py, picture 30)
 const STANDS = { tall: [0.4665, 0.7335, 0.1562], wide: [0.3735, 0.9865, 0.3165] };
+// Not here in time? Then it is left out, and she flies straight on to FlashPet. Settled just before it comes into view:
+const SETTLED = 1.55, LEAST = 40, WAITS = 6;              // how far below, in screens; the fewest pictures to start on; how many seconds the rest may still take
+let out = false, since = 0, moved = () => {};
+export const skipped = () => out;
 let box, stage, canvas, g, bars, skip, dark, flash, before, after, index = null, blobs = [], ready = new Map(), busy = new Set(), at = 0, drawn = -1, bar = 0, felt = 0, loading = false, seen = false, kind = 'tall';
-export function init() {
+export function init(onMove) {
+  moved = onMove;
   const from = before = document.querySelector('[data-station=pitwall]'); after = document.querySelector('[data-station=flashpet]');
   if (!from || !after) return;
   const css = el('style');
@@ -34,7 +39,7 @@ export function init() {
   stage.append(dark, canvas, flash, bars[0], bars[1], skip); box.append(stage); after.before(box);
 }
 export function load() {
-  if (loading || !box) return; loading = true; kind = innerWidth > innerHeight ? 'wide' : 'tall';
+  if (loading || !box) return; loading = true; since = performance.now() / 1000; kind = innerWidth > innerHeight ? 'wide' : 'tall';
   openPack('assets/sprites/vicky-hush-' + kind + '.bin', (i) => { index = i; canvas.width = i.w; canvas.height = i.h; }, (n, b) => { blobs.push(b); }).catch((e) => console.warn('no film:', e && e.message));
 }
 export const top = () => box.getBoundingClientRect().top + scrollY;
@@ -52,11 +57,23 @@ function decode(now) {
 }
 const pick = (f) => { const k = index.no.findIndex((n) => n >= f); return k < 0 ? index.no.length - 1 : k; };
 function rest() { ready.forEach((b) => b.close()); ready.clear(); drawn = -1; g.clearRect(0, 0, canvas.width, canvas.height); }
+function inTime() {
+  const n = blobs.length, left = index ? index.size.length - n : 1;
+  return n >= LEAST && left * (performance.now() / 1000 - since) / n <= WAITS;
+}
+function settle() {
+  const below = before.getBoundingClientRect().bottom / S.H - 0.5, from = after.getBoundingClientRect().top; // where it starts, also while it is out
+  if (out ? below <= SETTLED || !inTime() : below >= SETTLED || (below > 0 ? inTime() : !box.classList.contains('on') || blobs.length >= LEAST)) return;
+  out = !out; box.style.display = out ? 'none' : '';
+  if (below <= 0) scrollBy({ top: after.getBoundingClientRect().top - (from < S.H ? from : 0), behavior: 'instant' }); // someone jumped into it: what they see stays, or FlashPet's top
+  if (out) { over = null; if (seen) { seen = false; box.classList.remove('on'); rest(); } }
+  moved();
+}
 // says what it is showing: 'off', 'open' (the tabs, with her in front), 'film' (she is in it), 'done'
 export function play() {
   if (!box) return 'off';
+  settle(); if (out) return 'off';
   const r = box.getBoundingClientRect(), H = S.H, end = r.height / H - 1, s = -r.top / H, on = r.top < 0 && r.bottom > H * 0.75;
-  if (r.top < H * 2.5) load();
   if (!on) over = null;
   if (on !== seen) { seen = on; box.classList.toggle('on', on); if (!on) rest(); }
   if (!index || !blobs.length) return s <= 0 ? 'off' : s < end - CLEAR_AT ? 'open' : 'done';

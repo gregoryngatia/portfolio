@@ -1,10 +1,10 @@
 // Pitwall: your sessions are robots in racing cars. One stops and asks, she hands over the Allow and off it goes; the next asks a question.
 // Then the whole panel comes up and she dives into it: the room stretches, and she lands where the tabs are (film.js takes over as time stops).
 import { has } from './clips.js';
-import { S, board, phone, el, props, part, ease, mix, out, spring, clamp, view, spot, stand, still, fx, speed, rnd, suit } from './stage.js';
+import { S, board, phone, el, props, part, ease, mix, out, spring, clamp, view, spot, stand, still, fx, speed, rnd, suit, fly } from './stage.js';
 import { path } from './path.js';
 import { glide, buzz } from './scroll.js';
-import { opening } from './film.js';
+import { opening, skipped } from './film.js';
 import { atLeast } from './pace.js';
 const X = { open: '<svg viewBox="0 0 13 13"><path d="M2 11 11 2M4.5 2H11v6.500"/></svg>', shut: '<svg viewBox="0 0 13 13"><path d="M2 2l9 9M11 2l-9 9"/></svg>' };
 const who = (i, n, s) => '<div class="pw-who"><em style="background-position:' + i * 50 + '% 0"></em><div><b>' + n + '</b>' + (s ? '<i>' + s + '</i>' : 'Grep') + '</div>' + X.open + X.shut + '</div>';
@@ -83,7 +83,7 @@ export function play(G, y, now) {
   picks.forEach((b, i) => b.toggleAttribute('data-on', chosen && i === picked)); send.disabled = !chosen;
   if (sent !== send.hasAttribute('data-done')) { send.toggleAttribute('data-done', sent); send.textContent = sent ? 'Sent' : 'Send'; }
   // the panel itself comes up, grows, and takes the whole screen as she goes in
-  const up = part(...RISES, p), go = part(...IN, p), g = Math.pow(go, 2.2);
+  const direct = skipped(), up = direct ? 0 : part(...RISES, p), go = direct ? 0 : part(...IN, p), g = Math.pow(go, 2.2);
   stand(whole, v, mix(mix(6.5, phone ? 0.84 : 0.8, out(up)), 0.1, g), 0.8, 2.75, phone ? 2.8 : 3.0, 318, { show: up > 0 && go < 1 ? 1 : 0, ry: mix(phone ? -14 : -20, 0, part(0, 0.3, go)), rz: mix(3, 0, part(0, 0.3, go)), scale: 1 + 0.5 * g, fade: 1 - part(0.12, 0.42, go) });
   open(go, go > 0 ? whole.getBoundingClientRect() : null);
 
@@ -100,6 +100,10 @@ export function play(G, y, now) {
   if (p < PRESSED) return { clip: 'reach_l', f: S.t * 7, ...at };
   if (p < SENT) return c1 < 1 ? { clip: 'cheer_l', f: c1 * 16, ...at } : { clip: 'reach_l', f: S.t * 7, ...at };
   if (p < DIVES[0]) return c2 < 1 ? { clip: 'cheer_l', f: c2 * 16, ...at } : { clip: 'reach_l', f: S.t * 7, ...at };
+  if (direct) { // no film this time: she flies straight to where FlashPet begins
+    const k = part(DIVES[0], (G.door - G.pit) / H, p), to = G.flashDoor(), m = fly(k, { x: home.x, y: home.y, s: home.s }, { ...to, air: true }, phone ? 0 : 1, 'flyto_y', true, false);
+    return has('armour') && m.clip === 'armour' ? m : { clip: k > 0.14 ? 'float_l' : 'reach_l', f: S.t * 7, x: m.x, y: m.y, s: m.s };
+  }
   // in her suit she flies into the panel and lands on one knee, as she does after closing a tab; the suit bursts off as the tabs arrive
   if (p < LOOKS[0]) {
     if (!has('armour')) return { clip: 'float_l', f: S.t * 7, ...at, over: true }; // a slow line: her suit is still on its way
