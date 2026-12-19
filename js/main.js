@@ -68,7 +68,7 @@
     var what = document.getElementById('what').value.trim();
     if (!what) return; // the empty field still opens a blank email, which is fine
     e.preventDefault();
-    location.href = 'mailto:gregoryngatia82@gmail.com?subject=' + encodeURIComponent('Something to build') +
+    location.href = 'mailto:gregory@versalylabs.co.ke?subject=' + encodeURIComponent('Something to build') +
       '&body=' + encodeURIComponent('Hi Gregory,\n\nI would like you to build: ' + what + '\n\n');
   });
 
