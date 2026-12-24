@@ -122,6 +122,7 @@ h1{font-size:clamp(2.6rem,4.4vw,4.4rem);line-height:.98;letter-spacing:-.04em;ma
 .ledger li:nth-child(3){--tile:linear-gradient(160deg,#2fb4ff,#1273c4)}
 .ledger li:nth-child(4){--tile:linear-gradient(160deg,#ffd23f,#ffad0a);color:var(--dark)}
 .ledger li:nth-child(4) em{background:rgb(11 11 20 / .14);color:var(--dark)}
+.ledger li.launch-desk{--tile:linear-gradient(160deg,#28667c,#162c49)}
 .ledger em{font-style:normal;align-self:start;padding:2px 12px;border-radius:var(--pill);background:rgb(255 255 255 / .12);font-size:var(--step-small);color:var(--ink);white-space:nowrap}
 /* narrow cards: the pill sits above the title instead of running into it */
 @media (max-width:1180px){.ledger li{grid-template-columns:1fr}.ledger li em{grid-row:2;justify-self:start}.ledger li b{grid-row:3}.ledger li > span:not(.shot){grid-row:4}.ledger ul li>span.status{grid-row:5}}
@@ -209,6 +210,13 @@ html.gl-off #gl{display:none} /* vicky.css shows the canvas, and only where the 
 [data-tier=desktop] .process .sheet{background:var(--paper)}
 [data-tier=desktop] .ledger h2,[data-tier=desktop] .process h2{max-width:none;margin-inline:auto}
 [data-tier=desktop] .ledger ul,[data-tier=desktop] .process ol{max-width:none;text-align:left;grid-template-columns:repeat(4,minmax(0,1fr))}
+/* The five project cards keep a balanced 3 + 2 layout on large screens. */
+@media (min-width:1101px){
+  [data-tier=desktop] .ledger ul,[data-tier=static] .ledger ul{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .ledger ul>li{grid-column:span 2}
+  .ledger ul>li:nth-child(4):nth-last-child(2){grid-column:2/span 2}
+  .ledger ul>li:nth-child(5):last-child{grid-column:4/span 2}
+}
 [data-tier=desktop] .tools{max-width:none;justify-content:center}
 @media (max-width:1100px){[data-tier=desktop] .ledger ul,[data-tier=desktop] .process ol{grid-template-columns:1fr 1fr}}
 [data-tier=desktop] .contact .sheet{margin-left:auto}
