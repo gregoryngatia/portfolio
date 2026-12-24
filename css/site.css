@@ -117,7 +117,7 @@ h1{font-size:clamp(2.6rem,4.4vw,4.4rem);line-height:.98;letter-spacing:-.04em;ma
 .ledger span{opacity:.86}
 .ledger b{font-size:var(--step-lead);line-height:1.15}
 .ledger li{min-height:190px}
-.ledger li:nth-child(1){--tile:linear-gradient(160deg,#7a5cff,#4a2fd0)}
+.ledger li:nth-child(5){--tile:linear-gradient(160deg,#7a5cff,#4a2fd0)}
 .ledger li:nth-child(2){--tile:linear-gradient(160deg,#ff5f8f,#c2306a)}
 .ledger li:nth-child(3){--tile:linear-gradient(160deg,#2fb4ff,#1273c4)}
 .ledger li:nth-child(4){--tile:linear-gradient(160deg,#ffd23f,#ffad0a);color:var(--dark)}
