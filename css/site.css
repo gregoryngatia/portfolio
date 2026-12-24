@@ -122,7 +122,14 @@ h1{font-size:clamp(2.6rem,4.4vw,4.4rem);line-height:.98;letter-spacing:-.04em;ma
 .ledger li:nth-child(3){--tile:linear-gradient(160deg,#2fb4ff,#1273c4)}
 .ledger li:nth-child(4){--tile:linear-gradient(160deg,#ffd23f,#ffad0a);color:var(--dark)}
 .ledger li:nth-child(4) em{background:rgb(11 11 20 / .14);color:var(--dark)}
-.ledger li.launch-desk{--tile:linear-gradient(160deg,#28667c,#162c49)}
+.ledger li.launch-desk{--tile:linear-gradient(160deg,#235447,#10372e);grid-template-columns:1fr}
+.ledger li.launch-desk picture{grid-column:1/-1;grid-row:1;min-width:0}
+.ledger li.launch-desk .shot{aspect-ratio:4/3}
+.ledger li.launch-desk em{grid-row:2;justify-self:start}
+.ledger li.launch-desk b{grid-row:3}
+.ledger ul li.launch-desk>span:not(.status){grid-row:4}
+.ledger ul li.launch-desk>span.status{grid-row:5}
+@media(max-width:699px){.ledger li.launch-desk .shot{aspect-ratio:390/570}}
 .ledger em{font-style:normal;align-self:start;padding:2px 12px;border-radius:var(--pill);background:rgb(255 255 255 / .12);font-size:var(--step-small);color:var(--ink);white-space:nowrap}
 /* narrow cards: the pill sits above the title instead of running into it */
 @media (max-width:1180px){.ledger li{grid-template-columns:1fr}.ledger li em{grid-row:2;justify-self:start}.ledger li b{grid-row:3}.ledger li > span:not(.shot){grid-row:4}.ledger ul li>span.status{grid-row:5}}
